@@ -6,16 +6,18 @@ empty home directory, so no personal configuration, history or credentials take 
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from trace_lab.agent import MAX_TURNS, Setup, Ticket, instructions, question
 from trace_lab.cases import Case
-from trace_lab.model import Budget, ModelError
+from trace_lab.model import Budget, ModelError, Refused
 
 ROOT = Path(__file__).parent.parent
 
@@ -65,6 +67,17 @@ class OpenCodePlayer:
             "mcp": {"desk": {"type": "local", "command": server, "environment": {"PYTHONPATH": str(ROOT)}}},
         }
 
+    def _wait(self, process: subprocess.Popen[bytes], log: Path) -> None:
+        """OpenCode keeps trying in silence when a limit is reached, so its log has to be watched."""
+        deadline = time.monotonic() + self.timeout
+        while process.poll() is None:
+            problem = _stream_errors(log)
+            if "limit" in problem.lower():
+                raise Refused(f"The model's provider says: {problem}")
+            if time.monotonic() > deadline:
+                raise ModelError(f"No answer within {self.timeout:.0f} seconds. {problem}".strip())
+            time.sleep(0.2)
+
     def _run(self, home: Path, work: Path, message: str) -> list[dict[str, Any]]:
         environment = {
             "PATH": os.environ["PATH"],
@@ -74,23 +87,29 @@ class OpenCodePlayer:
             **{name: value for name, value in os.environ.items() if name.lower().endswith("_proxy")},
         }
         command = [str(self.program), "run", "--pure", "--format", "json", "--title", "ticket", "--agent", "desk"]
-        try:
-            # The ticket goes through standard input, because OpenCode puts quotation marks around an argument.
-            done = subprocess.run(
-                [*command, "--model", self.model],
-                input=message,
+        # The ticket goes through standard input, because OpenCode puts quotation marks around an argument.
+        (work / "ticket.txt").write_text(message, encoding="utf-8")
+        with (work / "ticket.txt").open() as ticket, (home / "out").open("w+") as out, (home / "log").open("w+") as log:
+            process = subprocess.Popen(
+                [*command, "--model", self.model, "--print-logs", "--log-level", "ERROR"],
+                stdin=ticket,
+                stdout=out,
+                stderr=log,
                 cwd=work,
                 env=environment,
-                capture_output=True,
-                text=True,
-                timeout=self.timeout,
             )
-        except subprocess.TimeoutExpired:
-            raise ModelError(f"No answer within {self.timeout:.0f} seconds.") from None
-        events: list[dict[str, Any]] = [json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")]
+            try:
+                self._wait(process, home / "log")
+            finally:
+                process.kill()
+                process.wait()
+        stdout, problems = (home / "out").read_text(encoding="utf-8"), _stream_errors(home / "log")
+        events: list[dict[str, Any]] = [json.loads(line) for line in stdout.splitlines() if line.startswith("{")]
         errors = [event for event in events if event["type"] == "error"]
-        if errors or done.returncode or not events:
-            raise ModelError(json.dumps(errors[0].get("error"))[:300] if errors else done.stderr[-300:])
+        if errors or process.returncode or not events:
+            raise ModelError(
+                json.dumps(errors[0].get("error"))[:300] if errors else problems or "OpenCode ended without an answer."
+            )
         for event in events:
             if event["type"] == "step_finish":
                 tokens = event["part"]["tokens"]
@@ -102,6 +121,12 @@ class OpenCodePlayer:
                     }
                 )
         return events
+
+
+def _stream_errors(log: Path) -> str:
+    """What the model's provider answered instead of an answer. OpenCode writes this only to its log."""
+    found = re.findall(r'message="stream error".*?error\.error="([^"]*)', log.read_text(encoding="utf-8"))
+    return "; ".join(dict.fromkeys(found))
 
 
 def _conversation(case: Case, calls: list[dict[str, Any]], events: list[dict[str, Any]]) -> list[dict[str, Any]]:

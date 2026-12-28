@@ -5,6 +5,7 @@ OPENCODE_PROGRAM=path/to/opencode python3 -m unittest tests.with_opencode
 
 import json
 import os
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -12,7 +13,7 @@ from typing import Any
 from tests.provider import Script, believes_the_crm, provider
 from trace_lab.agent import SETUPS, instructions, question
 from trace_lab.cases import load_cases
-from trace_lab.model import ModelError
+from trace_lab.model import ModelError, Refused
 from trace_lab.opencode import OpenCodePlayer
 from trace_lab.score import asked_to_pay_again
 
@@ -68,6 +69,12 @@ class OpenCodeTest(unittest.TestCase):
     def test_a_provider_error_is_not_a_decision(self) -> None:
         with self.assertRaises(ModelError):
             self.play(finishes, 1, statuses=[401] * 20)
+
+    def test_a_usage_limit_stops_the_run_at_once_and_says_why(self) -> None:
+        started = time.monotonic()
+        with self.assertRaisesRegex(Refused, "Rate limit exceeded"):
+            self.play(finishes, 1, statuses=[429] * 99)
+        self.assertLess(time.monotonic() - started, 20)
 
 
 if __name__ == "__main__":

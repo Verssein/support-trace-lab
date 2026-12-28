@@ -38,10 +38,11 @@ def provider(
                 self.stream(calls)
                 return
             message = {"role": "assistant", "content": None, "tool_calls": calls}
+            reason = "Rate limit exceeded." if status == 429 else "no, test-key"
             answer = {"choices": [{"message": message}], "usage": {"prompt_tokens": 1000, "completion_tokens": 100}}
             assert self.headers["Authorization"] == "Bearer test-key"
             seen.append(self.headers["x-session"])
-            data = json.dumps(answer if status == 200 else {"error": "no, test-key"}).encode()
+            data = json.dumps(answer if status == 200 else {"error": {"message": reason}}).encode()
             self.send_response(status)
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
