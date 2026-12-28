@@ -116,6 +116,11 @@ class RecordingTest(unittest.TestCase):
         self.assertLessEqual([e for e in before if e not in after], [])
         self.assertGreater(meta["input_tokens"], tokens, "earlier tokens still count")
 
+    def test_counts_tickets_the_agent_never_finished(self) -> None:
+        rows = [episode("open-plain", action, None) for action in ("none", "escalate", "none")]
+        (self.folder / "episodes.jsonl").write_text("\n".join(map(json.dumps, rows)))
+        self.assertEqual(runner.unfinished(self.folder), (2, 3))
+
     def test_a_recording_is_not_continued_with_other_settings(self) -> None:
         cases, out = load_cases("development"), self.folder / "run"
         with provider(believes_the_crm) as model:

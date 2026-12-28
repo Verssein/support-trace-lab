@@ -5,6 +5,7 @@
 #   bin/evaluate.sh go  check         one small request
 #   bin/evaluate.sh go  development   10 tickets, once, to see whether everything works
 #   bin/evaluate.sh go  full          39 tickets, three times
+#   bin/evaluate.sh go  all           the three above in order, then pushes the recordings to a branch
 #
 # Set OUT to record into another directory, for example after changing a prompt.
 # The first word is the OpenCode plan that pays: go or zen. KEYCHAIN_ITEM names the item that holds the key.
@@ -17,7 +18,7 @@ model=${MODEL:-deepseek-v4.1-flash}
 case $plan in
     go) url=https://opencode.ai/inference/go/openai/v1 ;;
     zen) url=https://opencode.ai/inference/openai/v1 ;;
-    *) sed -n '5,9s/^# *//p' "$0"; exit 2 ;;
+    *) sed -n '5,8s/^# *//p' "$0"; exit 2 ;;
 esac
 
 python=
@@ -40,21 +41,45 @@ provider=(--base-url "$url" --model "$model" --session-header x-opencode-session
 # List prices without discounts, so the estimate errs on the high side.
 limits=(--max-usd "${MAX_USD:-2}" --input-usd 0.30 --output-usd 1.20)
 
-case $what in
-    check)
-        exec "$python" -m trace_lab check "${provider[@]}"
-        ;;
-    development) out=${OUT:-results/development}; scope=(--split development --repeats 1) ;;
-    full) out=${OUT:-results/full}; scope=(--repeats 3) ;;
-    *) echo "Say check, development or full."; exit 2 ;;
-esac
+check() {
+    "$python" -m trace_lab check "${provider[@]}"
+}
 
-# Keeps the Mac awake while it runs.
-awake=()
-if command -v caffeinate >/dev/null; then awake=(caffeinate -i); fi
-${awake[@]+"${awake[@]}"} "$python" -m trace_lab run "$out" "${provider[@]}" "${limits[@]}" "${scope[@]}" ||
-    echo "Not every episode was recorded. Run the same command again to continue."
-unset MODEL_API_KEY
-[[ -s $out/episodes.jsonl ]] || exit 1
-"$python" -m trace_lab report "$out"
-echo "Report: $out/report.html"
+# Plays the tickets, scores them, and fails if something is still missing.
+evaluate() { # directory, options...
+    local out=$1 complete=yes awake=()
+    shift
+    # Keeps the Mac awake while it runs.
+    if command -v caffeinate >/dev/null; then awake=(caffeinate -i); fi
+    ${awake[@]+"${awake[@]}"} "$python" -m trace_lab run "$out" "${provider[@]}" "${limits[@]}" "$@" || complete=no
+    [[ -s $out/episodes.jsonl ]] || exit 1
+    "$python" -m trace_lab report "$out"
+    echo "Report: $out/report.html"
+    if [[ $complete = no ]]; then
+        echo "Not every episode was recorded. Run the same command again to continue."
+        exit 1
+    fi
+}
+
+development() { evaluate "${OUT:-results/development}" --split development --repeats 1; }
+full() { evaluate "${OUT:-results/full}" --repeats 3; }
+
+case $what in
+    check | development | full) "$what" ;;
+    all)
+        unset OUT
+        check
+        development
+        # A trial in which the agent rarely finishes a ticket means that something is broken.
+        "$python" -m trace_lab healthy results/development
+        full
+        unset MODEL_API_KEY
+        branch=results-$(date +%Y%m%d-%H%M%S)
+        git switch --quiet --create "$branch"
+        git add results
+        git commit --quiet --message "docs: add the recordings of the first evaluation"
+        git push --quiet --set-upstream origin "$branch"
+        echo "Done. The recordings are on the branch $branch."
+        ;;
+    *) echo "Say check, development, full or all."; exit 2 ;;
+esac

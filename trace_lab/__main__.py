@@ -40,6 +40,9 @@ def main() -> int:
     build = commands.add_parser("report", help="score a recorded run and build its page")
     build.add_argument("run", type=Path)
 
+    healthy = commands.add_parser("healthy", help="fail if the agent often did not finish its tickets")
+    healthy.add_argument("run", type=Path)
+
     people = commands.add_parser("label", help="label the tickets yourself, without seeing the proposed labels")
     people.add_argument("name", help="who is labelling")
 
@@ -66,6 +69,10 @@ def main() -> int:
             sys.exit("Stopped. Run the same command to continue.")
         print(json.dumps({**meta, "failures": meta["failures"][:3]}, indent=1))
         return 0 if meta["completed"] == meta["planned"] else 1
+    if options.command == "healthy":
+        endless, played = runner.unfinished(options.run)
+        print(f"The agent finished {played - endless} of {played} tickets.")
+        return 0 if endless * 10 <= played else 1
     if options.command == "report":
         cases, episodes = load_cases(), runner.load_episodes(options.run)
         meta = json.loads((options.run / "meta.json").read_text(encoding="utf-8"))

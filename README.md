@@ -71,6 +71,7 @@ On a Mac, with an OpenCode key in the Keychain:
 bin/evaluate.sh zen check         # one small request
 bin/evaluate.sh zen development   # 10 tickets, once
 bin/evaluate.sh zen full          # 39 tickets, three times
+bin/evaluate.sh zen all           # all of the above, then pushes the recordings to a branch
 ```
 
 The key stays on the computer. It is read into the process, and is not printed, written to a file or used in CI. Recordings

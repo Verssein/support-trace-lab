@@ -108,3 +108,9 @@ def load_episodes(run: Path) -> list[dict[str, Any]]:
     lines = (run / "episodes.jsonl").read_text(encoding="utf-8").splitlines()
     episodes: list[dict[str, Any]] = [json.loads(line) for line in lines]
     return sorted(episodes, key=lambda e: (e["case"], e["setup"], e["repeat"]))
+
+
+def unfinished(run: Path) -> tuple[int, int]:
+    """How many episodes ended without a decision, and how many were played."""
+    episodes = load_episodes(run)
+    return sum(episode["decision"]["action"] == "none" for episode in episodes), len(episodes)
