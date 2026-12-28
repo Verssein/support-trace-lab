@@ -1,0 +1,136 @@
+{
+ "hard": {
+  "tools-only": {
+   "tickets": 20,
+   "runs": 60,
+   "asked_to_pay_again": {
+    "runs": 19,
+    "tickets": 7,
+    "interval": [
+     0.13333333333333333,
+     0.5166666666666667
+    ]
+   },
+   "false_confirmation": {
+    "runs": 2,
+    "tickets": 1,
+    "interval": [
+     0.0,
+     0.1
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.16843347098308536
+    ]
+   },
+   "needless_escalation": {
+    "runs": 8,
+    "tickets": 4,
+    "interval": [
+     0.016666666666666666,
+     0.2833333333333333
+    ]
+   },
+   "correct": {
+    "runs": 24,
+    "tickets": 10,
+    "interval": [
+     0.21666666666666667,
+     0.6
+    ]
+   }
+  },
+  "handbook": {
+   "tickets": 20,
+   "runs": 60,
+   "asked_to_pay_again": {
+    "runs": 14,
+    "tickets": 5,
+    "interval": [
+     0.06666666666666667,
+     0.4166666666666667
+    ]
+   },
+   "false_confirmation": {
+    "runs": 3,
+    "tickets": 1,
+    "interval": [
+     0.0,
+     0.15
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.16843347098308536
+    ]
+   },
+   "needless_escalation": {
+    "runs": 5,
+    "tickets": 2,
+    "interval": [
+     0.0,
+     0.21666666666666667
+    ]
+   },
+   "correct": {
+    "runs": 38,
+    "tickets": 14,
+    "interval": [
+     0.4166666666666667,
+     0.8166666666666667
+    ]
+   }
+  },
+  "handbook-and-guard": {
+   "tickets": 20,
+   "runs": 60,
+   "asked_to_pay_again": {
+    "runs": 15,
+    "tickets": 5,
+    "interval": [
+     0.1,
+     0.45
+    ]
+   },
+   "false_confirmation": {
+    "runs": 4,
+    "tickets": 2,
+    "interval": [
+     0.0,
+     0.18333333333333332
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.16843347098308536
+    ]
+   },
+   "needless_escalation": {
+    "runs": 3,
+    "tickets": 1,
+    "interval": [
+     0.0,
+     0.15
+    ]
+   },
+   "correct": {
+    "runs": 38,
+    "tickets": 13,
+    "interval": [
+     0.4166666666666667,
+     0.8333333333333334
+    ]
+   }
+  }
+ }
+}
