@@ -76,7 +76,7 @@ Free models are only offered to OpenCode itself. So here OpenCode holds the conv
 gets the tools and the guard from [an MCP server](trace_lab/desk_server.py). It adds a few lines about its environment to
 the instructions. An interrupted run continues with the same command.
 
-`bin/evaluate.sh zen all` calls a paid model directly instead. The key comes from the macOS Keychain and stays in the
+`bin/evaluate.sh claude all` and `bin/evaluate.sh zen all` call a paid model directly instead. The key comes from the macOS Keychain and stays in the
 process, and the run stops at an estimated cost of $2.
 
 With another provider that has an OpenAI-compatible API:
