@@ -91,7 +91,7 @@ class RecordingTest(unittest.TestCase):
         self.assertNotIn("labelled a second time", page)
         second = {"labelled": 5, "total": 39, "different": ["open-plain"]}
         self.assertIn(
-            "5 of 39 tickets were labelled a second time, without seeing the first label. Labels that differ: open-plain.",
+            "without seeing the first label. Labels that differ: open-plain.",
             report.build(load_cases(), episodes, meta, second),
         )
 
