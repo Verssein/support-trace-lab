@@ -61,6 +61,7 @@ else
     [[ -z ${KEYCHAIN_ITEM:-} ]] || items=("$KEYCHAIN_ITEM")
     MODEL_API_KEY=
     for item in "${items[@]}"; do
+        [[ -z $MODEL_API_KEY ]] || break
         # The name may be the item's service or its label.
         for by in -s -l; do
             [[ $MODEL_API_KEY ]] || MODEL_API_KEY=$(security find-generic-password "$by" "$item" -w 2>/dev/null || true)
@@ -75,8 +76,18 @@ else
         echo "Run it again with the right one: KEYCHAIN_ITEM='name' $0 $plan $what"
         exit 1
     fi
-    if [[ $MODEL_API_KEY != "$starts"* ]]; then
-        echo "The item found does not hold an API key for this plan (it should start with $starts)."
+    # The Keychain returns text with line breaks as hexadecimal, and people store more than the bare key.
+    if [[ $MODEL_API_KEY =~ ^([0-9a-f][0-9a-f])+$ ]]; then
+        MODEL_API_KEY=$(printf '%s' "$MODEL_API_KEY" |
+            "$python" -c 'import sys; print(bytes.fromhex(sys.stdin.read()).decode(errors="replace"))')
+    fi
+    if [[ $starts && $MODEL_API_KEY =~ ${starts}[A-Za-z0-9_-]+ ]]; then
+        MODEL_API_KEY=${BASH_REMATCH[0]}
+    elif [[ $starts ]]; then
+        # Says what it is without showing it.
+        kind="${#MODEL_API_KEY} characters without a known form"
+        [[ ! $MODEL_API_KEY =~ sk-[a-z]+-[a-z]+ ]] || kind="something that starts with ${BASH_REMATCH[0]}"
+        echo "\"$item\" holds no key for this plan. It should contain $starts..., and holds $kind."
         exit 1
     fi
     export MODEL_API_KEY
