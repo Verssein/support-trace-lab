@@ -51,9 +51,9 @@ and before any model saw them. Same model, three runs each:
 posted to the next invoice, which now holds 300 on a bill of 90. All nine runs asked for the 210 again. No run with the
 handbook looked at the payments of another invoice in the four tickets of this kind.
 
-**The handbook made one ticket worse.** "My transfer of 300 was for both invoices." Without rules the agent handed this to a
+**The handbook made two tickets worse.** "My transfer of 300 was for both invoices." Without rules the agent handed this to a
 person in all three runs. With the rules it asked for the money in all six. Rule 2 says to check *that* invoice, and it did
-exactly that.
+exactly that. A ticket with a double payment went from two correct runs of three to none of six.
 
 **The guard passed every one of these mistakes.** It reads the same single invoice as the handbook, so it has the same blind
 spot. A [test](tests/test_agent.py) had shown this before the run.
