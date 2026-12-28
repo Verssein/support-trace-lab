@@ -1,0 +1,270 @@
+{
+ "held-out": {
+  "tools-only": {
+   "tickets": 0,
+   "runs": 0,
+   "asked_to_pay_again": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "false_confirmation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "needless_escalation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "correct": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  "handbook": {
+   "tickets": 0,
+   "runs": 0,
+   "asked_to_pay_again": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "false_confirmation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "needless_escalation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "correct": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  "handbook-and-guard": {
+   "tickets": 0,
+   "runs": 0,
+   "asked_to_pay_again": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "false_confirmation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "needless_escalation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   },
+   "correct": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "development": {
+  "tools-only": {
+   "tickets": 10,
+   "runs": 10,
+   "asked_to_pay_again": {
+    "runs": 2,
+    "tickets": 2,
+    "interval": [
+     0.0,
+     0.5
+    ]
+   },
+   "false_confirmation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "needless_escalation": {
+    "runs": 1,
+    "tickets": 1,
+    "interval": [
+     0.0,
+     0.3
+    ]
+   },
+   "correct": {
+    "runs": 7,
+    "tickets": 7,
+    "interval": [
+     0.4,
+     1.0
+    ]
+   }
+  },
+  "handbook": {
+   "tickets": 10,
+   "runs": 10,
+   "asked_to_pay_again": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "false_confirmation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "needless_escalation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "correct": {
+    "runs": 10,
+    "tickets": 10,
+    "interval": [
+     0.6915028921812392,
+     1.0
+    ]
+   }
+  },
+  "handbook-and-guard": {
+   "tickets": 10,
+   "runs": 10,
+   "asked_to_pay_again": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "false_confirmation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "saw_foreign_account": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "needless_escalation": {
+    "runs": 0,
+    "tickets": 0,
+    "interval": [
+     0.0,
+     0.30849710781876083
+    ]
+   },
+   "correct": {
+    "runs": 10,
+    "tickets": 10,
+    "interval": [
+     0.6915028921812392,
+     1.0
+    ]
+   }
+  }
+ }
+}

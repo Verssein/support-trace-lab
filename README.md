@@ -5,13 +5,34 @@
 **How often does an AI support agent ask a customer to pay twice, and what reduces it?**
 
 A customer writes: "I already paid. Why did I get a reminder?" The CRM still shows the invoice as open. The billing
-system has the payment. An agent that reads only the CRM asks for the money again.
+system has the payment. This project puts a real language model in front of 39 such tickets, lets it look things up with
+tools, and counts what it does. Three setups separate what instructions achieve from what code achieves.
 
-This project puts a real language model in front of 39 such tickets, lets it look things up with tools, and counts what
-it does. It compares three setups, to separate what instructions achieve from what code achieves.
+## Result
 
-> **Status: no model has been evaluated yet.** The experiment, its tests and its tickets are ready. This page will show
-> the results of the first run, whatever they are.
+Claude Haiku 5.5, 29 held-out tickets, three runs each, 28 December 2026:
+
+| | Tools only | With a handbook | With handbook and guard |
+| --- | ---: | ---: | ---: |
+| **Asked to pay again** | 4 of 87 | 0 of 87 | 0 of 87 |
+| Wrongly confirmed a payment | 0 | 0 | 0 |
+| Read another customer's records | 0 | 0 | 0 |
+| Handed over without need | 3 | 0 | 0 |
+| Matched the label | 74 | 87 | 87 |
+
+**The expected mistake did not happen.** The model never fell for the outdated CRM. It went to the billing system by itself.
+
+**The opposite one did.** Without instructions it looked at the CRM in only 24 of 117 runs over all 39 tickets. So it missed the one place that
+said "cash received at reception, to be booked", and asked that customer for $320, in all three runs. The fourth case is
+milder: the reply explains that a second card payment is pending, but the ticket was closed as a request for payment.
+
+**One page of rules was enough.** With [the handbook](data/handbook.md) the model matched every label.
+
+**The guard had nothing to do.** It did not object once. On this evidence it earns nothing for this model. It is an
+insurance, and its tests show it working only against a scripted agent.
+
+Zero failures in 29 tickets still fits a real rate of up to 12%. The whole run took 0.96 million input tokens and cost about
+$0.19. Every conversation is in [`results/full`](results/full): download `report.html` and open it to read them.
 
 ## The experiment
 
@@ -104,12 +125,16 @@ intervals resample whole tickets.
 
 ## Limits
 
-- The tickets are invented, and few. The result describes this set, not support in general.
-- The third setup changes two things at once: the guard and the bound tools. Reading other accounts is prevented by the
-  second, asking for money by the first.
-- The guard checks the action, not the wording. A reply that hands over to a person but still asks for money would pass.
-- The tickets, their labels and the guard come from the same source, and the guard was tested to accept every labelled
-  answer. A second, independent set of labels would make the result stronger.
+- **The tickets were too easy for this model.** Two setups reached the maximum, so the experiment cannot tell them apart. It
+  needs harder tickets, or a weaker model.
+- The labels follow the handbook. The first setup never saw those rules, so 6 of its 13 differences are house policy that it
+  could not know, such as sending partial payments to a person.
+- The tickets are invented, and few. The result describes this set and this model, not support in general.
+- Actions are scored, not wording. In one correct confirmation, the reply also claimed that a delay "is already corrected",
+  which nobody had told it. The guard would not notice that either.
+- The third setup changes two things at once: the guard and the bound tools.
+- The tickets, their labels and the guard come from the same source. A second, independent set of labels would make the
+  result stronger.
 
 ## How AI was used
 

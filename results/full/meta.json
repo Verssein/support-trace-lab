@@ -1,0 +1,15 @@
+{
+ "model": "claude-haiku-5-5",
+ "client": "https://api.anthropic.com/v1",
+ "repeats": 3,
+ "tickets": 39,
+ "inputs": "25f22dd24c355721",
+ "finished_at": "2026-12-28T19:13:12+00:00",
+ "planned": 351,
+ "completed": 351,
+ "skipped_for_budget": 0,
+ "failures": [],
+ "input_tokens": 963955,
+ "output_tokens": 185625,
+ "estimated_usd": 0.1892
+}
