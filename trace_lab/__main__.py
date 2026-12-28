@@ -26,6 +26,7 @@ def main() -> int:
     way.add_argument("--base-url", help="call a chat completions API, with the key in MODEL_API_KEY")
     way.add_argument("--opencode", type=Path, help="let this OpenCode program talk to the model")
     provider.add_argument("--session-header", help="header for an id that stays the same during a conversation")
+    provider.add_argument("--header", action="append", default=[], metavar="NAME=VALUE", help="send this header too")
     provider.add_argument("--max-usd", type=float, default=1, help="stop starting requests at this estimated cost")
     provider.add_argument("--input-usd", type=float, default=0, help="price of a million input tokens")
     provider.add_argument("--output-usd", type=float, default=0, help="price of a million output tokens")
@@ -93,7 +94,9 @@ def _player(options: argparse.Namespace) -> runner.Player:
     if not key:
         sys.exit("Set MODEL_API_KEY.")
     url = options.base_url.rstrip("/")
-    return ApiPlayer(ChatModel(url, options.model, key, budget, session_header=options.session_header))
+    headers = dict(header.split("=", 1) for header in options.header)
+    model = ChatModel(url, options.model, key, budget, session_header=options.session_header, headers=headers)
+    return ApiPlayer(model)
 
 
 if __name__ == "__main__":

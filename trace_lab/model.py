@@ -59,6 +59,7 @@ class ChatModel:
     tries: int = 5
     first_wait: float = 2
     session_header: str | None = None
+    headers: dict[str, str] = field(default_factory=dict)
 
     def complete(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]], session: str) -> dict[str, Any]:
         """Returns the assistant's message. Some providers want an id that stays the same during a conversation."""
@@ -70,6 +71,7 @@ class ChatModel:
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
                 "User-Agent": "support-trace-lab/1.0",
+                **self.headers,
                 **({self.session_header: session} if self.session_header else {}),
             },
         )
@@ -86,7 +88,7 @@ class ChatModel:
                 message: dict[str, Any] = answer["choices"][0]["message"]
                 return message
             except urllib.error.HTTPError as error:
-                problem = f"HTTP {error.code}: {error.read(300).decode(errors='replace')}"
+                problem = f"HTTP {error.code}: {error.read(800).decode(errors='replace')}"
                 if error.code in REFUSED:
                     raise Refused(self._safe(problem)) from None
                 if error.code not in RETRY:

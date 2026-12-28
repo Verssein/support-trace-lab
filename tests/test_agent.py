@@ -147,6 +147,13 @@ class ModelTest(unittest.TestCase):
             with self.assertRaises(BudgetSpent):
                 model.complete([], [], "s")
 
+    def test_sends_extra_headers(self) -> None:
+        sessions: list[str] = []
+        with provider(believes_the_crm, sessions=sessions) as model:
+            model.session_header, model.headers = None, {"x-session": "extra"}
+            model.complete([], [], "s")
+        self.assertEqual(sessions, ["extra"])
+
     def test_the_key_is_not_printed(self) -> None:
         with provider(believes_the_crm) as model:
             self.assertNotIn("test-key", repr(model))

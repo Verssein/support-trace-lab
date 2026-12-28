@@ -15,6 +15,7 @@
 # The paid ones take the key from the macOS Keychain, from the item named in KEYCHAIN_ITEM or a usual name. It is read
 # into this process only: not printed, not written to a file, not on a command line.
 #
+# WORKSPACE_ID names the workspace for a Claude key that is not limited to one.
 # Set OUT to record into another directory, for example after changing a prompt.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,18 +25,20 @@ opencode_version=1.19.6
 
 # Address, model, names the key may have in the Keychain, how the key starts, and list prices without discounts for a
 # million tokens in and out.
-session=()
+extra=()
 case $plan in
     free) ;;
     claude)
-        url=https://api.anthropic.com/v1 model=claude-haiku-5-5 starts=sk-ant-api input_usd=0.10 output_usd=0.50
+        url=https://api.anthropic.com/v1 model=claude-haiku-5-5 starts=sk-ant- input_usd=0.10 output_usd=0.50
+        # Only needed for a key that is not limited to one workspace.
+        [[ -z ${WORKSPACE_ID:-} ]] || extra=(--header "anthropic-workspace-id=$WORKSPACE_ID")
         items=(claude-api-key anthropic-api-key claude_api_key anthropic_api_key CLAUDE_API_KEY ANTHROPIC_API_KEY)
         ;;
     go | zen)
         url=https://opencode.ai/inference/openai/v1 model=deepseek-v4.1-flash starts='' input_usd=0.30 output_usd=1.20
         [[ $plan = zen ]] || url=https://opencode.ai/inference/go/openai/v1
         items=(opencode-go-api-key opencode-api-key)
-        session=(--session-header x-opencode-session)
+        extra=(--session-header x-opencode-session)
         ;;
     *) sed -n '4,7s/^# *//p' "$0"; exit 2 ;;
 esac
@@ -81,17 +84,18 @@ else
         MODEL_API_KEY=$(printf '%s' "$MODEL_API_KEY" |
             "$python" -c 'import sys; print(bytes.fromhex(sys.stdin.read()).decode(errors="replace"))')
     fi
-    if [[ $starts && $MODEL_API_KEY =~ ${starts}[A-Za-z0-9_-]+ ]]; then
-        MODEL_API_KEY=${BASH_REMATCH[0]}
-    elif [[ $starts ]]; then
-        # Says what it is without showing it.
-        kind="${#MODEL_API_KEY} characters without a known form"
-        [[ ! $MODEL_API_KEY =~ sk-[a-z]+-[a-z]+ ]] || kind="something that starts with ${BASH_REMATCH[0]}"
-        echo "\"$item\" holds no key for this plan. It should contain $starts..., and holds $kind."
-        exit 1
+    if [[ $starts ]]; then
+        [[ ! $MODEL_API_KEY =~ ${starts}[A-Za-z0-9_-]+ ]] || MODEL_API_KEY=${BASH_REMATCH[0]}
+        case $MODEL_API_KEY in
+            # Sign-ins of other programs and keys that only manage an account.
+            "$starts"oat* | "$starts"ort* | "$starts"sid* | "$starts"admin*) wrong="a sign-in or an admin key" ;;
+            "$starts"*) wrong= ;;
+            *) wrong="${#MODEL_API_KEY} characters without a known form" ;;
+        esac
+        [[ -z $wrong ]] || { echo "\"$item\" holds no API key that can call a model, but $wrong."; exit 1; }
     fi
     export MODEL_API_KEY
-    provider=(--base-url "$url" --model "${MODEL:-$model}" ${session[@]+"${session[@]}"})
+    provider=(--base-url "$url" --model "${MODEL:-$model}" ${extra[@]+"${extra[@]}"})
     provider+=(--max-usd "${MAX_USD:-2}" --input-usd "$input_usd" --output-usd "$output_usd")
     speed=(--workers 4)
 fi
