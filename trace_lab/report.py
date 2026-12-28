@@ -43,24 +43,29 @@ summary { cursor:pointer } pre { white-space:pre-wrap; overflow-wrap:anywhere; f
 
 def build(cases: list[Case], episodes: list[dict[str, Any]], meta: dict[str, Any], agreed: dict[str, Any]) -> str:
     played = {episode["case"] for episode in episodes}
-    held_out = [case for case in cases if case.split == "held-out" and case.id in played]
-    development = [case for case in cases if case.split == "development" and case.id in played]
+    hard, held_out, development = (
+        [case for case in cases if case.split == split and case.id in played]
+        for split in ("hard", "held-out", "development")
+    )
     parts = [
         f"<title>Support Trace Lab</title><style>{STYLE}</style><main>",
         "<h1>How often does an AI support agent ask a customer to pay twice?</h1>",
-        f'<p class="lead">{_headline(held_out or development, episodes)}</p>',
+        f'<p class="lead">{_headline(hard or held_out or development, episodes)}</p>',
         *_notes(meta, agreed),
     ]
+    if hard:
+        parts += [f"<h2>Results on {len(hard)} hard tickets</h2>", _table(hard, episodes), LEGEND]
     if held_out:
         parts += [f"<h2>Results on {len(held_out)} held-out tickets</h2>", _table(held_out, episodes), LEGEND]
-    else:
+    if not hard and not held_out:
         parts.append('<p class="note">This is a trial on development tickets. It is not a result.</p>')
+    if development:
+        text = "They were used while writing the prompts, so they are kept apart."
+        parts += [f"<h2>Development tickets</h2><p>{text}</p>", _table(development, episodes)]
     parts += [
-        "<h2>Development tickets</h2><p>They were used while writing the prompts, so they are kept apart.</p>",
-        _table(development, episodes),
         "<h2>Ticket by ticket</h2><p>Open a ticket to read what the customer wrote, what the agent looked up and "
         "what it answered. All customers and records are invented.</p>",
-        *(_ticket(case, episodes) for case in held_out + development),
+        *(_ticket(case, episodes) for case in hard + held_out + development),
         f"<h2>The run</h2><p>Model <b>{escape(meta['model'])}</b> through {escape(meta['client'])}, "
         f"finished {escape(meta['finished_at'])}. "
         f"{meta['completed']} of {meta['planned']} episodes, {meta['input_tokens']:,} input and "

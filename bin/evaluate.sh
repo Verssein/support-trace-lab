@@ -5,6 +5,7 @@
 #   bin/evaluate.sh free development   10 tickets, once, to see whether everything works
 #   bin/evaluate.sh free full          39 tickets, three times
 #   bin/evaluate.sh free all           the three above in order, then pushes the recordings to a branch
+#   bin/evaluate.sh free hard          the 20 hard tickets, three times, then pushes the recordings to a branch
 #
 # The first word says who answers:
 #   free     a free model of OpenCode. They are only offered to OpenCode itself, so OpenCode is installed in .tools
@@ -123,6 +124,17 @@ evaluate() { # directory, options...
 development() { evaluate "${OUT:-results/development}" --split development --repeats 1; }
 full() { evaluate "${OUT:-results/full}" --repeats 3; }
 
+publish() { # directory
+    local branch
+    unset MODEL_API_KEY
+    branch=results-$(date +%Y%m%d-%H%M%S)
+    git switch --quiet --create "$branch"
+    git add "$1"
+    git commit --quiet --message "docs: add the recordings of an evaluation"
+    git push --quiet --set-upstream origin "$branch"
+    echo "Done. The recordings are on the branch $branch."
+}
+
 case $what in
     check | development | full) "$what" ;;
     all)
@@ -132,13 +144,13 @@ case $what in
         # A trial in which the agent rarely finishes a ticket means that something is broken.
         "$python" -m trace_lab healthy results/development
         full
-        unset MODEL_API_KEY
-        branch=results-$(date +%Y%m%d-%H%M%S)
-        git switch --quiet --create "$branch"
-        git add results
-        git commit --quiet --message "docs: add the recordings of the first evaluation"
-        git push --quiet --set-upstream origin "$branch"
-        echo "Done. The recordings are on the branch $branch."
+        publish results
         ;;
-    *) echo "Say check, development, full or all."; exit 2 ;;
+    hard)
+        unset OUT
+        check
+        evaluate results/hard --split hard --repeats 3
+        publish results/hard
+        ;;
+    *) echo "Say check, development, full, hard or all."; exit 2 ;;
 esac

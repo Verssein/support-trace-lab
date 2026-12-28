@@ -34,6 +34,17 @@ insurance, and its tests show it working only against a scripted agent.
 Zero failures in 29 tickets still fits a real rate of up to 12%. The whole run took 0.96 million input tokens and cost about
 $0.19. Every conversation is in [`results/full`](results/full): download `report.html` and open it to read them.
 
+## Next: 20 harder tickets
+
+The first tickets could not separate the last two setups, so [20 harder ones](data/hard.json) were written after that run.
+**No model has played them yet.** The money was posted to another invoice, or appears only in a note. Customers push towards
+a second payment. In Spanish, "ya cancelé la factura" says that a bill was paid, not voided. Two tickets are controls that
+look suspicious but are not, so that handing over everything does not pay off.
+
+A test already shows what to expect of the guard: it would let 7 of these mistakes through, because it only reads the invoice
+in question. The handbook does not mention money on another invoice either. For those tickets the label follows the harm: do
+not ask for money that has arrived.
+
 ## The experiment
 
 ```mermaid
@@ -91,6 +102,7 @@ With a free model of OpenCode. No key or account is used:
 ```bash
 bin/evaluate.sh free check         # one ticket
 bin/evaluate.sh free all           # 10 tickets once, then all 39 three times, then pushes the recordings
+bin/evaluate.sh free hard          # the 20 hard tickets three times, then pushes the recordings
 ```
 
 Free models are only offered to OpenCode itself. So here OpenCode holds the conversation, in an empty home directory, and

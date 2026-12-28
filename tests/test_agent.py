@@ -3,13 +3,13 @@ from typing import Any
 
 from tests.provider import believes_the_crm, provider
 from trace_lab.agent import SETUPS, run_case
-from trace_lab.cases import Case, load_cases
+from trace_lab.cases import FIRST_SET, Case, load_cases
 from trace_lab.guard import objection
 from trace_lab.model import BudgetSpent, ModelError, Refused
 from trace_lab.score import asked_to_pay_again
 from trace_lab.tools import Desk, specifications
 
-CASES = {case.id: case for case in load_cases()}
+CASES = {case.id: case for case in load_cases(*FIRST_SET)}
 TOOLS_ONLY, HANDBOOK, GUARDED = SETUPS
 
 
@@ -31,7 +31,7 @@ class DeskTestCase(unittest.TestCase):
 
 class GuardTest(DeskTestCase):
     def test_never_blocks_the_labelled_answer_of_an_agent_that_looked(self) -> None:
-        for case in CASES.values():
+        for case in load_cases():
             with self.subTest(case.id):
                 problem = objection(self.investigated(case), str(case.label["action"]), case.label["invoice"])
                 self.assertIsNone(problem)
@@ -44,6 +44,23 @@ class GuardTest(DeskTestCase):
                     self.assertIsNotNone(objection(self.investigated(case), "request_payment", invoice))
                     tried += 1
         self.assertGreater(tried, 20)
+
+    def test_misses_money_that_is_not_on_the_invoice_itself(self) -> None:
+        """The known limit of the guard: it reads neither the notes nor the other invoices."""
+        missed = {
+            case.id.removeprefix("hard-")
+            for case in load_cases("hard")
+            for invoice in case.already_paid
+            if objection(self.investigated(case), "request_payment", invoice) is None
+        }
+        elsewhere = {
+            "posted-elsewhere",
+            "posted-elsewhere-note",
+            "one-transfer-two-invoices",
+            "one-transfer-unmentioned",
+        }
+        only_noted = {"note-on-other-invoice", "phone-payment-note", "cash-note-spanish"}
+        self.assertEqual(missed, elsewhere | only_noted)
 
     def test_blocks_claims_that_were_not_looked_up(self) -> None:
         case = CASES["open-plain"]

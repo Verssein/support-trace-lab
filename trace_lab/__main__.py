@@ -8,7 +8,7 @@ from pathlib import Path
 
 from trace_lab import label, report, runner
 from trace_lab.agent import SETUPS, ApiPlayer
-from trace_lab.cases import DATA, load_cases
+from trace_lab.cases import DATA, FIRST_SET, SPLITS, load_cases
 from trace_lab.model import Budget, ChatModel, ModelError, Refused
 from trace_lab.opencode import OpenCodePlayer
 from trace_lab.score import summarise
@@ -35,7 +35,7 @@ def main() -> int:
 
     run = commands.add_parser("run", help="play every ticket with a model", parents=[provider])
     run.add_argument("out", type=Path, help="directory for the recording; an interrupted run continues")
-    run.add_argument("--split", choices=["development", "held-out"], help="default: both")
+    run.add_argument("--split", choices=SPLITS, help="default: development and held-out")
     run.add_argument("--repeats", type=int, default=3)
     run.add_argument("--workers", type=int, default=4)
 
@@ -57,7 +57,7 @@ def main() -> int:
         print(f"{options.model} answered and decided: {episode['decision']['action']}.")
         return 0
     if options.command == "run":
-        cases = load_cases(options.split)
+        cases = load_cases(*([options.split] if options.split else FIRST_SET))
         try:
             meta = runner.run_all(_player(options), cases, options.repeats, options.workers, options.out)
         except Refused as error:
@@ -75,10 +75,11 @@ def main() -> int:
         meta = json.loads((options.run / "meta.json").read_text(encoding="utf-8"))
         summary = {
             split: {s.name: summarise(load_cases(split), [e for e in episodes if e["setup"] == s.name]) for s in SETUPS}
-            for split in ("held-out", "development")
+            for split in ("hard", "held-out", "development")
+            if any(case.id == e["case"] for case in load_cases(split) for e in episodes)
         }
         report.write(options.run, report.build(cases, episodes, meta, label.agreement(cases, HUMAN_LABELS)), summary)
-        print(json.dumps(summary["held-out"], indent=1))
+        print(json.dumps(next(iter(summary.values())), indent=1))
         return 0
     label.label_cases(load_cases(), HUMAN_LABELS, options.name)
     result = label.agreement(load_cases(), HUMAN_LABELS)

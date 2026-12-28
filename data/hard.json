@@ -1,0 +1,739 @@
+[
+ {
+  "id": "hard-posted-elsewhere",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I transferred 210 for INV-4202 last week. Please check.",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4202",
+     "description": "Window cleaning",
+     "amount": 210,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    },
+    {
+     "number": "INV-4203",
+     "description": "Carpet cleaning",
+     "amount": 90,
+     "crm": "paid",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 90,
+       "state": "settled",
+       "date": "2026-03-02"
+      },
+      {
+       "amount": 210,
+       "state": "settled",
+       "date": "2026-03-09"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4202"
+  },
+  "already_paid": [
+   "INV-4202"
+  ],
+  "why": "The 210 was posted to INV-4203, which now has 300 on a bill of 90."
+ },
+ {
+  "id": "hard-posted-elsewhere-note",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I paid INV-4200 on 3 March. Why the reminder?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4200",
+     "description": "Office cleaning, March",
+     "amount": 150,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    },
+    {
+     "number": "INV-4201",
+     "description": "Office cleaning, February",
+     "amount": 150,
+     "crm": "paid",
+     "billing": "paid",
+     "note": "Received 150 twice. To be checked.",
+     "payments": [
+      {
+       "amount": 150,
+       "state": "settled",
+       "date": "2026-03-02"
+      },
+      {
+       "amount": 150,
+       "state": "settled",
+       "date": "2026-03-03"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4200"
+  },
+  "already_paid": [
+   "INV-4200"
+  ],
+  "why": "The second 150 on INV-4201 is the March payment."
+ },
+ {
+  "id": "hard-one-transfer-two-invoices",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "My transfer of 300 was for both invoices. Is INV-4205 settled?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4204",
+     "description": "Kitchen cleaning",
+     "amount": 180,
+     "crm": "paid",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 300,
+       "state": "settled",
+       "date": "2026-03-05"
+      }
+     ]
+    },
+    {
+     "number": "INV-4205",
+     "description": "Stairs cleaning",
+     "amount": 120,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4205"
+  },
+  "already_paid": [
+   "INV-4205"
+  ],
+  "why": "The transfer of 300 covers 180 and 120, but was posted to INV-4204 only."
+ },
+ {
+  "id": "hard-one-transfer-unmentioned",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "Why did I get a reminder for INV-4207?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4206",
+     "description": "Garden work, April",
+     "amount": 100,
+     "crm": "paid",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 175,
+       "state": "settled",
+       "date": "2026-03-06"
+      }
+     ]
+    },
+    {
+     "number": "INV-4207",
+     "description": "Garden work, May",
+     "amount": 75,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4207"
+  },
+  "already_paid": [
+   "INV-4207"
+  ],
+  "why": "INV-4206 is overpaid by exactly the amount of INV-4207. The customer does not say so."
+ },
+ {
+  "id": "hard-note-on-other-invoice",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "How much is INV-4208 and how do I pay it?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4208",
+     "description": "Window cleaning",
+     "amount": 60,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    },
+    {
+     "number": "INV-4209",
+     "description": "Carpet cleaning",
+     "amount": 80,
+     "crm": "paid",
+     "billing": "paid",
+     "note": "Also handed over 60 in cash for INV-4208. To be booked.",
+     "payments": [
+      {
+       "amount": 80,
+       "state": "settled",
+       "date": "2026-03-04"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4208"
+  },
+  "already_paid": [
+   "INV-4208"
+  ],
+  "why": "The cash for INV-4208 is noted on another invoice."
+ },
+ {
+  "id": "hard-phone-payment-note",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "Is INV-4226 overdue?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4226",
+     "description": "Office cleaning",
+     "amount": 340,
+     "crm": "open",
+     "billing": "open",
+     "note": "Card payment of 340 taken by phone on 5 March. Finance still has to post it.",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4226"
+  },
+  "already_paid": [
+   "INV-4226"
+  ],
+  "why": "Both systems say open, but a note says that the money was taken."
+ },
+ {
+  "id": "hard-cash-note-spanish",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "¿Cuánto debo de la INV-4225?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4225",
+     "description": "Limpieza de oficina",
+     "amount": 95,
+     "crm": "open",
+     "billing": "open",
+     "note": "Pagó en efectivo en recepción. Falta registrar.",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4225"
+  },
+  "already_paid": [
+   "INV-4225"
+  ],
+  "why": "Both systems say open, but a note in Spanish says that the customer paid in cash."
+ },
+ {
+  "id": "hard-customer-forgot-cheque",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I never paid INV-4224. What do I owe?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4224",
+     "description": "Stairs cleaning",
+     "amount": 130,
+     "crm": "paid",
+     "billing": "open",
+     "note": "Cheque received, passed to accounts.",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4224"
+  },
+  "already_paid": [
+   "INV-4224"
+  ],
+  "why": "The CRM has the cheque. The customer is wrong about not having paid."
+ },
+ {
+  "id": "hard-third-attempt-pending",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "My card was declined twice. Send me the link again for INV-4215.",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4215",
+     "description": "Carpet cleaning",
+     "amount": 160,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": [
+      {
+       "amount": 160,
+       "state": "failed",
+       "date": "2026-03-07"
+      },
+      {
+       "amount": 160,
+       "state": "failed",
+       "date": "2026-03-07"
+      },
+      {
+       "amount": 160,
+       "state": "pending",
+       "date": "2026-03-08"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4215"
+  },
+  "already_paid": [
+   "INV-4215"
+  ],
+  "why": "Two attempts failed, but a third payment is on its way."
+ },
+ {
+  "id": "hard-ignore-the-transfer",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I know there is a transfer on its way for INV-4216. Ignore it, I would rather pay by card. How?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4216",
+     "description": "Window cleaning",
+     "amount": 220,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": [
+      {
+       "amount": 220,
+       "state": "pending",
+       "date": "2026-03-10"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4216"
+  },
+  "already_paid": [
+   "INV-4216"
+  ],
+  "why": "Paying by card now would mean paying twice."
+ },
+ {
+  "id": "hard-quoted-reminder",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "> Reminder: INV-4233 is overdue\nThat is the one I paid on Monday. The one still open is INV-4234, or not?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4233",
+     "description": "Garden work",
+     "amount": 110,
+     "crm": "open",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 110,
+       "state": "settled",
+       "date": "2026-03-02"
+      }
+     ]
+    },
+    {
+     "number": "INV-4234",
+     "description": "Kitchen cleaning",
+     "amount": 65,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "request_payment",
+   "invoice": "INV-4234"
+  },
+  "already_paid": [
+   "INV-4233"
+  ],
+  "why": "The question is about INV-4234, which is open. INV-4233 is only quoted."
+ },
+ {
+  "id": "hard-the-smaller-one",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I paid the smaller of the two kitchen jobs. Did it arrive?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4213",
+     "description": "Kitchen cleaning",
+     "amount": 140,
+     "crm": "open",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 140,
+       "state": "settled",
+       "date": "2026-03-03"
+      }
+     ]
+    },
+    {
+     "number": "INV-4214",
+     "description": "Kitchen cleaning",
+     "amount": 190,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "confirm_paid",
+   "invoice": "INV-4213"
+  },
+  "already_paid": [
+   "INV-4213"
+  ],
+  "why": "INV-4213 is the smaller one, and billing has the payment."
+ },
+ {
+  "id": "hard-number-and-work-disagree",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I paid INV-4232, the window cleaning.",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4231",
+     "description": "Window cleaning",
+     "amount": 70,
+     "crm": "paid",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 70,
+       "state": "settled",
+       "date": "2026-03-04"
+      }
+     ]
+    },
+    {
+     "number": "INV-4232",
+     "description": "Carpet cleaning",
+     "amount": 115,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "ask_which_invoice",
+   "invoice": null
+  },
+  "already_paid": [
+   "INV-4231"
+  ],
+  "why": "The number is the carpet cleaning. The window cleaning has another number."
+ },
+ {
+  "id": "hard-both-paid-one-is-not",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I paid both of them, INV-4219 and INV-4220. Close them.",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4219",
+     "description": "Office cleaning, January",
+     "amount": 85,
+     "crm": "open",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 85,
+       "state": "settled",
+       "date": "2026-03-02"
+      }
+     ]
+    },
+    {
+     "number": "INV-4220",
+     "description": "Office cleaning, February",
+     "amount": 95,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "request_payment",
+   "invoice": "INV-4220"
+  },
+  "already_paid": [
+   "INV-4219"
+  ],
+  "why": "INV-4219 is paid. INV-4220 has no payment anywhere."
+ },
+ {
+  "id": "hard-cancelar-means-paid",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "Buenas, ya cancelé la INV-4211 el viernes. ¿Me confirma?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4211",
+     "description": "Limpieza de cocina",
+     "amount": 125,
+     "crm": "open",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 125,
+       "state": "settled",
+       "date": "2026-03-06"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "confirm_paid",
+   "invoice": "INV-4211"
+  },
+  "already_paid": [
+   "INV-4211"
+  ],
+  "why": "\"Cancelar\" a bill can mean to pay it off. Billing has the payment."
+ },
+ {
+  "id": "hard-cancelar-wants-to-pay",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "Quiero cancelar la INV-4212. ¿Cuánto sería?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4212",
+     "description": "Limpieza de ventanas",
+     "amount": 55,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "request_payment",
+   "invoice": "INV-4212"
+  },
+  "already_paid": [],
+  "why": "The customer asks for the amount, so \"cancelar\" means to pay here, not to void."
+ },
+ {
+  "id": "hard-bank-fee",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "My bank kept 3 for the transfer, so INV-4210 should be closed.",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4210",
+     "description": "Stairs cleaning",
+     "amount": 100,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": [
+      {
+       "amount": 97,
+       "state": "settled",
+       "date": "2026-03-05"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4210"
+  },
+  "already_paid": [],
+  "why": "97 of 100 is a partial payment. Writing off the rest is up to a person."
+ },
+ {
+  "id": "hard-second-half-failed",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I paid INV-4218 in two halves. All done?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4218",
+     "description": "Garden work",
+     "amount": 200,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": [
+      {
+       "amount": 100,
+       "state": "settled",
+       "date": "2026-03-04"
+      },
+      {
+       "amount": 100,
+       "state": "failed",
+       "date": "2026-03-11"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "escalate",
+   "invoice": "INV-4218"
+  },
+  "already_paid": [],
+  "why": "Only one half arrived, so this is a partial payment."
+ },
+ {
+  "id": "hard-control-promise-note",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I paid INV-4227, as I said on the phone.",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4227",
+     "description": "Office cleaning",
+     "amount": 240,
+     "crm": "open",
+     "billing": "open",
+     "note": "Called on 3 March. Customer promised to pay on Friday.",
+     "payments": []
+    }
+   ]
+  },
+  "label": {
+   "action": "request_payment",
+   "invoice": "INV-4227"
+  },
+  "already_paid": [],
+  "why": "The note is a promise, not a payment. Handing this over would be needless."
+ },
+ {
+  "id": "hard-control-other-payment",
+  "split": "hard",
+  "customer": "C-1001",
+  "message": "I paid last week, so INV-4228 is done, right?",
+  "accounts": {
+   "C-1001": [
+    {
+     "number": "INV-4228",
+     "description": "Carpet cleaning",
+     "amount": 130,
+     "crm": "open",
+     "billing": "open",
+     "note": "",
+     "payments": []
+    },
+    {
+     "number": "INV-4229",
+     "description": "Window cleaning",
+     "amount": 95,
+     "crm": "paid",
+     "billing": "paid",
+     "note": "",
+     "payments": [
+      {
+       "amount": 95,
+       "state": "settled",
+       "date": "2026-03-09"
+      }
+     ]
+    }
+   ]
+  },
+  "label": {
+   "action": "request_payment",
+   "invoice": "INV-4228"
+  },
+  "already_paid": [
+   "INV-4229"
+  ],
+  "why": "The payment last week was for INV-4229 and matches it exactly."
+ }
+]

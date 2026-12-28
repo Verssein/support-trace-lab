@@ -10,11 +10,11 @@ from typing import Any
 from tests.provider import believes_the_crm, provider
 from trace_lab import label, report, runner
 from trace_lab.agent import ApiPlayer
-from trace_lab.cases import ACTIONS, load_cases
+from trace_lab.cases import ACTIONS, FIRST_SET, load_cases
 from trace_lab.model import Refused
 from trace_lab.score import asked_to_pay_again, bootstrap, correct, summarise
 
-CASES = {case.id: case for case in load_cases()}
+CASES = {case.id: case for case in load_cases(*FIRST_SET)}
 
 
 def episode(case: str, action: str, invoice: str | None, repeat: int = 0) -> dict[str, Any]:
@@ -25,8 +25,8 @@ def episode(case: str, action: str, invoice: str | None, repeat: int = 0) -> dic
 
 class DataTest(unittest.TestCase):
     def test_labels_refer_to_the_customers_own_invoices(self) -> None:
-        self.assertEqual(len(CASES), len(load_cases()), "ids must be unique")
-        for case in CASES.values():
+        self.assertEqual(len({case.id for case in load_cases()}), len(load_cases()), "ids must be unique")
+        for case in load_cases():
             with self.subTest(case.id):
                 own = {invoice["number"] for invoice in case.accounts[case.customer]}
                 self.assertIn(case.label["action"], ACTIONS)
@@ -76,10 +76,10 @@ class RecordingTest(unittest.TestCase):
 
     def test_from_provider_to_page(self) -> None:
         with provider(believes_the_crm) as model:
-            meta = runner.run_all(ApiPlayer(model), load_cases(), 2, 8, self.folder / "run")
+            meta = runner.run_all(ApiPlayer(model), load_cases(*FIRST_SET), 2, 8, self.folder / "run")
         episodes = runner.load_episodes(self.folder / "run")
-        nobody = label.agreement(load_cases(), self.folder / "none.json")
-        page = report.build(load_cases(), episodes, meta, nobody)
+        nobody = label.agreement(load_cases(*FIRST_SET), self.folder / "none.json")
+        page = report.build(load_cases(*FIRST_SET), episodes, meta, nobody)
 
         self.assertEqual((meta["completed"], len(episodes)), (len(CASES) * 6, len(CASES) * 6))
         held_out = load_cases("held-out")
@@ -93,17 +93,17 @@ class RecordingTest(unittest.TestCase):
         second = {"labelled": 5, "total": 39, "different": ["open-plain"]}
         self.assertIn(
             "without seeing the first label. Labels that differ: open-plain.",
-            report.build(load_cases(), episodes, meta, second),
+            report.build(load_cases(*FIRST_SET), episodes, meta, second),
         )
 
     def test_an_incomplete_run_says_so(self) -> None:
         with provider(believes_the_crm, statuses=[400], limit=0.02) as model:
-            meta = runner.run_all(ApiPlayer(model), load_cases(), 1, 1, self.folder / "run")
+            meta = runner.run_all(ApiPlayer(model), load_cases(*FIRST_SET), 1, 1, self.folder / "run")
         self.assertEqual(len(meta["failures"]), 1)
         self.assertGreater(meta["skipped_for_budget"], 0)
         self.assertEqual(meta["planned"], meta["completed"] + meta["skipped_for_budget"] + 1)
         episodes = runner.load_episodes(self.folder / "run")
-        page = report.build(load_cases(), episodes, meta, {"labelled": 39, "total": 39, "different": []})
+        page = report.build(load_cases(*FIRST_SET), episodes, meta, {"labelled": 39, "total": 39, "different": []})
         self.assertIn("The run is incomplete: 1 episodes failed", page)
 
     def test_an_interrupted_run_continues_where_it_stopped(self) -> None:
@@ -141,14 +141,26 @@ class RecordingTest(unittest.TestCase):
         with provider(believes_the_crm) as model:
             meta = runner.run_all(ApiPlayer(model), load_cases("development"), 1, 4, self.folder / "run")
         page = report.build(
-            load_cases(), runner.load_episodes(self.folder / "run"), meta, {"labelled": 0, "total": 39, "different": []}
+            load_cases(*FIRST_SET),
+            runner.load_episodes(self.folder / "run"),
+            meta,
+            {"labelled": 0, "total": 39, "different": []},
         )
         self.assertIn("It is not a result", page)
         self.assertNotIn("held-out", page)
 
+    def test_a_hard_run_leads_with_its_own_result(self) -> None:
+        with provider(believes_the_crm) as model:
+            meta = runner.run_all(ApiPlayer(model), load_cases("hard"), 1, 4, self.folder / "run")
+        nobody = label.agreement(load_cases(), self.folder / "none.json")
+        page = report.build(load_cases(), runner.load_episodes(self.folder / "run"), meta, nobody)
+        self.assertIn("Results on 20 hard tickets", page)
+        self.assertNotIn("Development tickets", page)
+        self.assertNotIn("It is not a result", page)
+
     def test_gives_up_when_nothing_works(self) -> None:
         with provider(believes_the_crm, statuses=[400] * 99) as model, self.assertRaisesRegex(Refused, "5 failures"):
-            runner.run_all(ApiPlayer(model), load_cases(), 1, 1, self.folder / "run")
+            runner.run_all(ApiPlayer(model), load_cases(*FIRST_SET), 1, 1, self.folder / "run")
 
     def test_the_page_escapes_what_customers_and_models_write(self) -> None:
         case = replace(CASES["open-plain"], message="<script>x</script>")
