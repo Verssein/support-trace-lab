@@ -1,0 +1,19 @@
+[project]
+name = "support-trace-lab"
+version = "1.0.0"
+description = "How often does an AI support agent ask a customer to pay twice, and what stops it?"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["mypy==2.3.1", "ruff==0.16.9"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+packages = ["trace_lab"]
