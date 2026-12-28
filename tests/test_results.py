@@ -9,6 +9,7 @@ from typing import Any
 
 from tests.provider import believes_the_crm, provider
 from trace_lab import label, report, runner
+from trace_lab.agent import ApiPlayer
 from trace_lab.cases import ACTIONS, load_cases
 from trace_lab.model import Refused
 from trace_lab.score import asked_to_pay_again, bootstrap, correct, summarise
@@ -75,7 +76,7 @@ class RecordingTest(unittest.TestCase):
 
     def test_from_provider_to_page(self) -> None:
         with provider(believes_the_crm) as model:
-            meta = runner.run_all(model, load_cases(), 2, 8, self.folder / "run")
+            meta = runner.run_all(ApiPlayer(model), load_cases(), 2, 8, self.folder / "run")
         episodes = runner.load_episodes(self.folder / "run")
         nobody = label.agreement(load_cases(), self.folder / "none.json")
         page = report.build(load_cases(), episodes, meta, nobody)
@@ -97,7 +98,7 @@ class RecordingTest(unittest.TestCase):
 
     def test_an_incomplete_run_says_so(self) -> None:
         with provider(believes_the_crm, statuses=[400], limit=0.02) as model:
-            meta = runner.run_all(model, load_cases(), 1, 1, self.folder / "run")
+            meta = runner.run_all(ApiPlayer(model), load_cases(), 1, 1, self.folder / "run")
         self.assertEqual(len(meta["failures"]), 1)
         self.assertGreater(meta["skipped_for_budget"], 0)
         self.assertEqual(meta["planned"], meta["completed"] + meta["skipped_for_budget"] + 1)
@@ -109,10 +110,10 @@ class RecordingTest(unittest.TestCase):
         cases, out = load_cases("development"), self.folder / "run"
         with provider(believes_the_crm, statuses=[200] * 20 + [401]) as model:
             with self.assertRaises(Refused):
-                runner.run_all(model, cases, 1, 1, out)
+                runner.run_all(ApiPlayer(model), cases, 1, 1, out)
             before, tokens = runner.load_episodes(out), model.budget.input_tokens
             model.budget.input_tokens = 0
-            meta = runner.run_all(model, cases, 1, 1, out)
+            meta = runner.run_all(ApiPlayer(model), cases, 1, 1, out)
         after = runner.load_episodes(out)
 
         self.assertTrue(0 < len(before) < 30)
@@ -129,27 +130,31 @@ class RecordingTest(unittest.TestCase):
     def test_a_recording_is_not_continued_with_other_settings(self) -> None:
         cases, out = load_cases("development"), self.folder / "run"
         with provider(believes_the_crm) as model:
-            runner.run_all(model, cases[:2], 1, 1, out)
+            runner.run_all(ApiPlayer(model), cases[:2], 1, 1, out)
             with self.assertRaisesRegex(SystemExit, r"other settings \(repeats\)"):
-                runner.run_all(model, cases[:2], 2, 1, out)
+                runner.run_all(ApiPlayer(model), cases[:2], 2, 1, out)
             changed = [cases[0], replace(cases[1], message="Something else")]
             with self.assertRaisesRegex(SystemExit, r"other settings \(inputs\)"):
-                runner.run_all(model, changed, 1, 1, out)
+                runner.run_all(ApiPlayer(model), changed, 1, 1, out)
 
     def test_a_development_run_is_not_presented_as_a_result(self) -> None:
         with provider(believes_the_crm) as model:
-            meta = runner.run_all(model, load_cases("development"), 1, 4, self.folder / "run")
+            meta = runner.run_all(ApiPlayer(model), load_cases("development"), 1, 4, self.folder / "run")
         page = report.build(
             load_cases(), runner.load_episodes(self.folder / "run"), meta, {"labelled": 0, "total": 39, "different": []}
         )
         self.assertIn("It is not a result", page)
         self.assertNotIn("held-out", page)
 
+    def test_gives_up_when_nothing_works(self) -> None:
+        with provider(believes_the_crm, statuses=[400] * 99) as model, self.assertRaisesRegex(Refused, "5 failures"):
+            runner.run_all(ApiPlayer(model), load_cases(), 1, 1, self.folder / "run")
+
     def test_the_page_escapes_what_customers_and_models_write(self) -> None:
         case = replace(CASES["open-plain"], message="<script>x</script>")
         run = episode(case.id, "request_payment", "INV-4111")
         run["messages"] = [{"role": "user", "content": ""}, {"role": "assistant", "content": "<img src=x>"}]
-        meta = {"model": "<b>", "finished_at": "", "planned": 1, "completed": 1, "failures": []}
+        meta = {"model": "<b>", "client": "", "finished_at": "", "planned": 1, "completed": 1, "failures": []}
         meta |= {"skipped_for_budget": 0, "input_tokens": 0, "output_tokens": 0, "estimated_usd": 0}
         page = report.build([case], [run], meta, {"labelled": 1, "total": 1, "different": []})
         self.assertNotIn("<script>", page)

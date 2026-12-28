@@ -4,15 +4,14 @@ import argparse
 import json
 import os
 import sys
-import uuid
 from pathlib import Path
 
 from trace_lab import label, report, runner
-from trace_lab.agent import SETUPS
+from trace_lab.agent import SETUPS, ApiPlayer
 from trace_lab.cases import DATA, load_cases
 from trace_lab.model import Budget, ChatModel, ModelError, Refused
+from trace_lab.opencode import OpenCodePlayer
 from trace_lab.score import summarise
-from trace_lab.tools import specifications
 
 HUMAN_LABELS = DATA / "human_labels.json"
 
@@ -23,19 +22,21 @@ def main() -> int:
 
     provider = argparse.ArgumentParser(add_help=False)
     provider.add_argument("--model", required=True)
-    provider.add_argument("--base-url", required=True)
+    way = provider.add_mutually_exclusive_group(required=True)
+    way.add_argument("--base-url", help="call a chat completions API, with the key in MODEL_API_KEY")
+    way.add_argument("--opencode", type=Path, help="let this OpenCode program talk to the model")
     provider.add_argument("--session-header", help="header for an id that stays the same during a conversation")
+    provider.add_argument("--max-usd", type=float, default=1, help="stop starting requests at this estimated cost")
+    provider.add_argument("--input-usd", type=float, default=0, help="price of a million input tokens")
+    provider.add_argument("--output-usd", type=float, default=0, help="price of a million output tokens")
 
-    commands.add_parser("check", help="send one small request to see whether the key works", parents=[provider])
+    commands.add_parser("check", help="play one ticket to see whether the model answers", parents=[provider])
 
     run = commands.add_parser("run", help="play every ticket with a model", parents=[provider])
     run.add_argument("out", type=Path, help="directory for the recording; an interrupted run continues")
     run.add_argument("--split", choices=["development", "held-out"], help="default: both")
     run.add_argument("--repeats", type=int, default=3)
     run.add_argument("--workers", type=int, default=4)
-    run.add_argument("--max-usd", type=float, required=True, help="stop starting requests at this estimated cost")
-    run.add_argument("--input-usd", type=float, required=True, help="price of a million input tokens")
-    run.add_argument("--output-usd", type=float, required=True, help="price of a million output tokens")
 
     build = commands.add_parser("report", help="score a recorded run and build its page")
     build.add_argument("run", type=Path)
@@ -48,23 +49,18 @@ def main() -> int:
 
     options = parser.parse_args()
     if options.command == "check":
-        model = _model(options, Budget(1, 0, 0))
         try:
-            message = model.complete(
-                [{"role": "user", "content": "List the invoices of customer C-1001."}],
-                specifications(bound=False),
-                str(uuid.uuid4()),
-            )
+            episode = _player(options).play(load_cases("development")[0], SETUPS[-1])
         except ModelError as error:
             sys.exit(f"The model did not answer. {error}")
-        print(f"{options.model} answered{' and used a tool' if message.get('tool_calls') else ', but used no tool'}.")
-        return 0 if message.get("tool_calls") else 1
+        print(f"{options.model} answered and decided: {episode['decision']['action']}.")
+        return 0
     if options.command == "run":
-        model = _model(options, Budget(options.max_usd, options.input_usd, options.output_usd))
+        cases = load_cases(options.split)
         try:
-            meta = runner.run_all(model, load_cases(options.split), options.repeats, options.workers, options.out)
+            meta = runner.run_all(_player(options), cases, options.repeats, options.workers, options.out)
         except Refused as error:
-            sys.exit(f"The provider refused the request. {error}")
+            sys.exit(f"Stopped. {error}")
         except KeyboardInterrupt:
             sys.exit("Stopped. Run the same command to continue.")
         print(json.dumps({**meta, "failures": meta["failures"][:3]}, indent=1))
@@ -89,12 +85,15 @@ def main() -> int:
     return 0
 
 
-def _model(options: argparse.Namespace, budget: Budget) -> ChatModel:
+def _player(options: argparse.Namespace) -> runner.Player:
+    budget = Budget(options.max_usd, options.input_usd, options.output_usd)
+    if options.opencode:
+        return OpenCodePlayer(options.opencode.resolve(), options.model, budget=budget)
     key = os.environ.get("MODEL_API_KEY", "")
     if not key:
         sys.exit("Set MODEL_API_KEY.")
     url = options.base_url.rstrip("/")
-    return ChatModel(url, options.model, key, budget, session_header=options.session_header)
+    return ApiPlayer(ChatModel(url, options.model, key, budget, session_header=options.session_header))
 
 
 if __name__ == "__main__":

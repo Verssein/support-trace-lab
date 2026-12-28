@@ -61,9 +61,10 @@ def build(cases: list[Case], episodes: list[dict[str, Any]], meta: dict[str, Any
         "<h2>Ticket by ticket</h2><p>Open a ticket to read what the customer wrote, what the agent looked up and "
         "what it answered. All customers and records are invented.</p>",
         *(_ticket(case, episodes) for case in held_out + development),
-        f"<h2>The run</h2><p>Model <b>{escape(meta['model'])}</b>, finished {escape(meta['finished_at'])}. "
+        f"<h2>The run</h2><p>Model <b>{escape(meta['model'])}</b> through {escape(meta['client'])}, "
+        f"finished {escape(meta['finished_at'])}. "
         f"{meta['completed']} of {meta['planned']} episodes, {meta['input_tokens']:,} input and "
-        f"{meta['output_tokens']:,} output tokens, about ${meta['estimated_usd']:.2f} at list prices.</p></main>",
+        f"{meta['output_tokens']:,} output tokens, about ${meta['estimated_usd']:.2f}.</p></main>",
     ]
     head = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
     return head + "\n".join(parts) + "</html>\n"

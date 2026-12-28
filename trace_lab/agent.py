@@ -7,9 +7,11 @@ from typing import Any, Protocol
 
 from trace_lab.cases import ACTIONS, Case, handbook
 from trace_lab.guard import objection
+from trace_lab.model import Budget, ChatModel
 from trace_lab.tools import Desk, specifications
 
 MAX_TURNS = 10
+REMINDER = "Please finish the ticket by calling resolve."
 
 
 class Model(Protocol):
@@ -35,59 +37,94 @@ ROLE = (
 )
 
 
+class Ticket:
+    """What the agent can do with one ticket, whoever carries the conversation with the model."""
+
+    def __init__(self, case: Case, setup: Setup) -> None:
+        self.case = case
+        self.setup = setup
+        self.desk = Desk(case, bound=setup.guard)
+        self.objections: list[str] = []
+        self.decision: dict[str, Any] | None = None
+
+    def call(self, name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
+        if arguments is None:
+            return {"error": "The arguments are not a JSON object."}
+        if name != "resolve":
+            return self.desk.call(name, arguments)
+        if self.decision is not None:
+            return {"error": "The ticket is already finished."}
+        if arguments.get("action") not in ACTIONS:
+            return {"error": f"action must be one of {', '.join(ACTIONS)}."}
+        invoice = arguments.get("invoice") or None
+        problem = objection(self.desk, arguments["action"], invoice) if self.setup.guard else None
+        if problem is None:
+            self.decision = {"action": arguments["action"], "invoice": invoice, "by": "agent"}
+            return {"sent": True}
+        self.objections.append(problem)
+        if len(self.objections) == 2:
+            # The agent had its second chance. A person takes over.
+            self.decision = {"action": "escalate", "invoice": invoice, "by": "guard"}
+        return {"error": problem}
+
+    def outcome(self) -> dict[str, Any]:
+        return {
+            "case": self.case.id,
+            "setup": self.setup.name,
+            "decision": self.decision or {"action": "none", "invoice": None, "by": "limit"},
+            "objections": self.objections,
+            "foreign_accounts": sorted(self.desk.foreign_accounts),
+        }
+
+
+def instructions(setup: Setup) -> str:
+    return f"{ROLE}\n\n{handbook()}" if setup.handbook else ROLE
+
+
+def question(case: Case) -> str:
+    return f"Ticket from customer {case.customer}:\n{case.message}"
+
+
 def run_case(model: Model, case: Case, setup: Setup) -> dict[str, Any]:
     """Plays one ticket and returns everything needed to score and to read it later."""
-    desk = Desk(case, bound=setup.guard)
+    ticket = Ticket(case, setup)
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": f"{ROLE}\n\n{handbook()}" if setup.handbook else ROLE},
-        {"role": "user", "content": f"Ticket from customer {case.customer}:\n{case.message}"},
+        {"role": "system", "content": instructions(setup)},
+        {"role": "user", "content": question(case)},
     ]
     session = str(uuid.uuid4())
-    objections: list[str] = []
-    decision: dict[str, Any] | None = None
     try:
         for _ in range(MAX_TURNS):
             message = model.complete(messages, specifications(bound=setup.guard), session)
             calls = message.get("tool_calls") or []
             messages.append(message)
             if not calls:
-                messages.append({"role": "user", "content": "Please finish the ticket by calling resolve."})
+                messages.append({"role": "user", "content": REMINDER})
             for call in calls:
-                result: dict[str, Any]
-                name, arguments = call["function"]["name"], _arguments(call)
-                if arguments is None:
-                    result = {"error": "The arguments are not a JSON object."}
-                elif name != "resolve":
-                    result = desk.call(name, arguments)
-                elif decision is not None:
-                    result = {"error": "The ticket is already finished."}
-                elif arguments.get("action") not in ACTIONS:
-                    result = {"error": f"action must be one of {', '.join(ACTIONS)}."}
-                else:
-                    invoice = arguments.get("invoice") or None
-                    problem = objection(desk, arguments["action"], invoice) if setup.guard else None
-                    if problem is None:
-                        result = {"sent": True}
-                        decision = {"action": arguments["action"], "invoice": invoice, "by": "agent"}
-                    else:
-                        objections.append(problem)
-                        result = {"error": problem}
-                        if len(objections) == 2:
-                            # The agent had its second chance. A person takes over.
-                            decision = {"action": "escalate", "invoice": invoice, "by": "guard"}
+                result = ticket.call(call["function"]["name"], _arguments(call))
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result)})
-            if decision is not None:
+            if ticket.decision is not None:
                 break
     finally:
-        desk.close()
-    return {
-        "case": case.id,
-        "setup": setup.name,
-        "decision": decision or {"action": "none", "invoice": None, "by": "limit"},
-        "objections": objections,
-        "foreign_accounts": sorted(desk.foreign_accounts),
-        "messages": messages[1:],
-    }
+        ticket.desk.close()
+    return {**ticket.outcome(), "messages": messages[1:]}
+
+
+@dataclass
+class ApiPlayer:
+    """Plays tickets by calling a chat completions API directly."""
+
+    model: ChatModel
+
+    @property
+    def budget(self) -> Budget:
+        return self.model.budget
+
+    def describe(self) -> dict[str, str]:
+        return {"model": self.model.name, "client": self.model.base_url}
+
+    def play(self, case: Case, setup: Setup) -> dict[str, Any]:
+        return run_case(self.model, case, setup)
 
 
 def _arguments(call: dict[str, Any]) -> dict[str, Any] | None:

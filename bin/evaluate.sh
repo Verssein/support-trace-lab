@@ -1,24 +1,29 @@
 #!/usr/bin/env bash
-# Runs the evaluation on a Mac with a key from the Keychain. The key is read into this process only: it is not
-# printed, written to a file, or passed on a command line.
+# Runs the evaluation on this computer.
 #
-#   bin/evaluate.sh go  check         one small request
-#   bin/evaluate.sh go  development   10 tickets, once, to see whether everything works
-#   bin/evaluate.sh go  full          39 tickets, three times
-#   bin/evaluate.sh go  all           the three above in order, then pushes the recordings to a branch
+#   bin/evaluate.sh free check         one ticket
+#   bin/evaluate.sh free development   10 tickets, once, to see whether everything works
+#   bin/evaluate.sh free full          39 tickets, three times
+#   bin/evaluate.sh free all           the three above in order, then pushes the recordings to a branch
+#
+# The first word says who answers:
+#   free     a free model of OpenCode. They are only offered to OpenCode itself, so OpenCode is installed in .tools
+#            and holds the conversation. Needs npm. No key is used.
+#   zen, go  the paid plans of OpenCode, called directly. The key comes from the macOS Keychain, from the item named in
+#            KEYCHAIN_ITEM. It is read into this process only: not printed, not written to a file, not on a command line.
 #
 # Set OUT to record into another directory, for example after changing a prompt.
-# The first word is the OpenCode plan that pays: go or zen. KEYCHAIN_ITEM names the item that holds the key.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 plan=${1:-} what=${2:-}
-model=${MODEL:-deepseek-v4.1-flash}
+opencode_version=1.19.6
 
 case $plan in
+    free) url= ;;
     go) url=https://opencode.ai/inference/go/openai/v1 ;;
     zen) url=https://opencode.ai/inference/openai/v1 ;;
-    *) sed -n '5,8s/^# *//p' "$0"; exit 2 ;;
+    *) sed -n '4,7s/^# *//p' "$0"; exit 2 ;;
 esac
 
 python=
@@ -30,16 +35,26 @@ for candidate in python3 python3.14 python3.13 python3.12; do
 done
 [[ $python ]] || { echo "Python 3.12 or later is needed: brew install python@3.13"; exit 1; }
 
-item=${KEYCHAIN_ITEM:-opencode-go-api-key}
-# The name may be the item's service or its label.
-MODEL_API_KEY=$(security find-generic-password -s "$item" -w 2>/dev/null ||
-    security find-generic-password -l "$item" -w 2>/dev/null) ||
-    { echo "No item called \"$item\" could be read from the Keychain."; exit 1; }
-export MODEL_API_KEY
-
-provider=(--base-url "$url" --model "$model" --session-header x-opencode-session)
-# List prices without discounts, so the estimate errs on the high side.
-limits=(--max-usd "${MAX_USD:-2}" --input-usd 0.30 --output-usd 1.20)
+if [[ $plan = free ]]; then
+    program=.tools/node_modules/.bin/opencode
+    if [[ $("$program" --version 2>/dev/null) != "$opencode_version" ]]; then
+        echo "Installing OpenCode $opencode_version in .tools"
+        npm install --silent --no-fund --no-audit --prefix .tools "opencode-ai@$opencode_version"
+    fi
+    provider=(--opencode "$program" --model "${MODEL:-opencode/deepseek-v4.1-flash-free}")
+    speed=(--workers 2)
+else
+    item=${KEYCHAIN_ITEM:-opencode-go-api-key}
+    # The name may be the item's service or its label.
+    MODEL_API_KEY=$(security find-generic-password -s "$item" -w 2>/dev/null ||
+        security find-generic-password -l "$item" -w 2>/dev/null) ||
+        { echo "No item called \"$item\" could be read from the Keychain."; exit 1; }
+    export MODEL_API_KEY
+    provider=(--base-url "$url" --model "${MODEL:-deepseek-v4.1-flash}" --session-header x-opencode-session)
+    # List prices without discounts, so the estimate errs on the high side.
+    provider+=(--max-usd "${MAX_USD:-2}" --input-usd 0.30 --output-usd 1.20)
+    speed=(--workers 4)
+fi
 
 check() {
     "$python" -m trace_lab check "${provider[@]}"
@@ -51,7 +66,7 @@ evaluate() { # directory, options...
     shift
     # Keeps the Mac awake while it runs.
     if command -v caffeinate >/dev/null; then awake=(caffeinate -i); fi
-    ${awake[@]+"${awake[@]}"} "$python" -m trace_lab run "$out" "${provider[@]}" "${limits[@]}" "$@" || complete=no
+    ${awake[@]+"${awake[@]}"} "$python" -m trace_lab run "$out" "${provider[@]}" "${speed[@]}" "$@" || complete=no
     [[ -s $out/episodes.jsonl ]] || exit 1
     "$python" -m trace_lab report "$out"
     echo "Report: $out/report.html"

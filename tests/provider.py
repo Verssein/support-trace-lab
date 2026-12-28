@@ -24,10 +24,19 @@ def provider(
         def do_POST(self) -> None:
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             status = pending.pop(0) if pending else 200
-            calls = [
+            calls: list[dict[str, Any]] = [
                 {"id": f"c{i}", "type": "function", "function": {"name": name, "arguments": json.dumps(arguments)}}
                 for i, (name, arguments) in enumerate(script(body["messages"]))
             ]
+            offered = [tool["function"]["name"] for tool in body.get("tools", [])]
+            for call in calls:
+                # OpenCode puts the name of the server in front of its tools.
+                call["function"]["name"] = next(
+                    (name for name in offered if name.endswith(call["function"]["name"])), call["function"]["name"]
+                )
+            if body.get("stream") and status == 200:
+                self.stream(calls)
+                return
             message = {"role": "assistant", "content": None, "tool_calls": calls}
             answer = {"choices": [{"message": message}], "usage": {"prompt_tokens": 1000, "completion_tokens": 100}}
             assert self.headers["Authorization"] == "Bearer test-key"
@@ -37,6 +46,27 @@ def provider(
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
+
+        def stream(self, calls: list[dict[str, Any]]) -> None:
+            delta: dict[str, Any] = {"role": "assistant", "content": None if calls else "Done."}
+            if calls:
+                delta["tool_calls"] = [{"index": i, **call} for i, call in enumerate(calls)]
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            for part, reason in ((delta, None), ({}, "tool_calls" if calls else "stop")):
+                chunk = {
+                    "id": "x",
+                    "object": "chat.completion.chunk",
+                    "created": 0,
+                    "model": "scripted",
+                    "choices": [{"index": 0, "delta": part, "finish_reason": reason}],
+                    "usage": {"prompt_tokens": 1000, "completion_tokens": 100, "total_tokens": 1100}
+                    if reason
+                    else None,
+                }
+                self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
+            self.wfile.write(b"data: [DONE]\n\n")
 
         def log_message(self, *args: object) -> None:
             pass
