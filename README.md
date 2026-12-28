@@ -65,18 +65,19 @@ python3 -m unittest                      # no key or network needed
 python3 -m trace_lab label "Your name"   # label the tickets yourself, without seeing the existing labels
 ```
 
-On a Mac, with an OpenCode key in the Keychain:
+With a free model of OpenCode. No key or account is used:
 
 ```bash
-bin/evaluate.sh zen check         # one small request
-bin/evaluate.sh zen development   # 10 tickets, once
-bin/evaluate.sh zen full          # 39 tickets, three times
-bin/evaluate.sh zen all           # all of the above, then pushes the recordings to a branch
+bin/evaluate.sh free check         # one ticket
+bin/evaluate.sh free all           # 10 tickets once, then all 39 three times, then pushes the recordings
 ```
 
-The key stays on the computer. It is read into the process, and is not printed, written to a file or used in CI. Recordings
-hide it if a provider repeats it in an error. An interrupted run continues with the same command, and a run stops at an
-estimated cost of $2.
+Free models are only offered to OpenCode itself. So here OpenCode holds the conversation, in an empty home directory, and
+gets the tools and the guard from [an MCP server](trace_lab/desk_server.py). It adds a few lines about its environment to
+the instructions. An interrupted run continues with the same command.
+
+`bin/evaluate.sh zen all` calls a paid model directly instead. The key comes from the macOS Keychain and stays in the
+process, and the run stops at an estimated cost of $2.
 
 With another provider that has an OpenAI-compatible API:
 

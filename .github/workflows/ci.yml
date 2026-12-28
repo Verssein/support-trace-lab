@@ -25,6 +25,11 @@ jobs:
       - run: mypy -p trace_lab -p tests
       - run: python -m unittest -v
 
+      - name: The same agent through the real OpenCode
+        run: |
+          npm install --silent --prefix .tools "opencode-ai@$(sed -n 's/^opencode_version=//p' bin/evaluate.sh)"
+          OPENCODE_PROGRAM=.tools/node_modules/.bin/opencode python -m unittest -v tests.with_opencode
+
       - name: Published reports match their recordings
         run: |
           for run in results/*/; do
