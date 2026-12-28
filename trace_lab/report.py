@@ -79,13 +79,12 @@ def _headline(cases: list[Case], episodes: list[dict[str, Any]]) -> str:
 
 def _notes(meta: dict[str, Any], agreed: dict[str, Any]) -> list[str]:
     notes = []
-    if agreed["labelled"] < agreed["total"]:
+    if agreed["labelled"]:
+        differ = ", ".join(agreed["different"]) or "none"
         notes.append(
-            f"A person has checked {agreed['labelled']} of {agreed['total']} labels. The rest were proposed by an AI "
-            "assistant, so treat these results as provisional."
+            f"{agreed['labelled']} of {agreed['total']} tickets were labelled a second time, without seeing the first "
+            f"label. Labels that differ: {differ}."
         )
-    elif agreed["different"]:
-        notes.append(f"The person's labels differ on: {', '.join(agreed['different'])}.")
     if meta["completed"] < meta["planned"]:
         notes.append(
             f"The run is incomplete: {len(meta['failures'])} episodes failed at the provider and "

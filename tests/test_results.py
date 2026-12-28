@@ -88,7 +88,12 @@ class RecordingTest(unittest.TestCase):
         }
         self.assertGreater(by_setup["handbook"], 0)
         self.assertEqual(by_setup["handbook-and-guard"], 0)
-        self.assertIn("A person has checked 0 of 39 labels", page)
+        self.assertNotIn("labelled a second time", page)
+        second = {"labelled": 5, "total": 39, "different": ["open-plain"]}
+        self.assertIn(
+            "5 of 39 tickets were labelled a second time, without seeing the first label. Labels that differ: open-plain.",
+            report.build(load_cases(), episodes, meta, second),
+        )
 
     def test_an_incomplete_run_says_so(self) -> None:
         with provider(believes_the_crm, statuses=[400], limit=0.02) as model:

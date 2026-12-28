@@ -1,4 +1,4 @@
-"""Lets a person label the tickets without seeing the proposed labels first."""
+"""Lets a person label the tickets without seeing the existing labels first."""
 
 import json
 from collections.abc import Callable
@@ -44,7 +44,7 @@ def label_cases(cases: list[Case], file: Path, name: str, ask: Callable[[str], s
 
 
 def agreement(cases: list[Case], file: Path) -> dict[str, Any]:
-    """Compares a person's labels with the proposed ones."""
+    """Compares a person's labels with the existing ones."""
     done: dict[str, Any] = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
     labelled = [case for case in cases if case.id in done]
     different = [case.id for case in labelled if not _same(done[case.id], case)]

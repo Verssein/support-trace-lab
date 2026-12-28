@@ -43,7 +43,7 @@ def main() -> int:
     healthy = commands.add_parser("healthy", help="fail if the agent often did not finish its tickets")
     healthy.add_argument("run", type=Path)
 
-    people = commands.add_parser("label", help="label the tickets yourself, without seeing the proposed labels")
+    people = commands.add_parser("label", help="label the tickets yourself, without seeing the existing labels")
     people.add_argument("name", help="who is labelling")
 
     options = parser.parse_args()
@@ -85,7 +85,7 @@ def main() -> int:
         return 0
     label.label_cases(load_cases(), HUMAN_LABELS, options.name)
     result = label.agreement(load_cases(), HUMAN_LABELS)
-    print(f"\nLabelled {result['labelled']} of {result['total']}. Different from the proposed: {result['different']}")
+    print(f"\nLabelled {result['labelled']} of {result['total']}. Different from the existing: {result['different']}")
     return 0
 
 

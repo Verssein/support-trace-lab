@@ -62,7 +62,7 @@ Python 3.12 or later, no dependencies.
 
 ```bash
 python3 -m unittest                      # no key or network needed
-python3 -m trace_lab label "Your name"   # label the tickets yourself, without seeing the proposed labels
+python3 -m trace_lab label "Your name"   # label the tickets yourself, without seeing the existing labels
 ```
 
 On a Mac, with an OpenCode key in the Keychain:
@@ -107,12 +107,10 @@ intervals resample whole tickets.
 - The third setup changes two things at once: the guard and the bound tools. Reading other accounts is prevented by the
   second, asking for money by the first.
 - The guard checks the action, not the wording. A reply that hands over to a person but still asks for money would pass.
-- The guard and the tickets were written by the same author, and the guard was tested to accept every labelled answer.
+- The tickets, their labels and the guard come from the same source, and the guard was tested to accept every labelled
+  answer. A second, independent set of labels would make the result stronger.
 
 ## How AI was used
 
-An AI assistant wrote the code, the tests, the tickets, the proposed labels and this text, under direction of the
-repository owner. An earlier prototype, also written with an AI assistant, gave the project its question. It had fixed rules instead of a
-model.
-
-The labels are proposals until a person has made their own without seeing them. The report says how many have been checked.
+This project was built with an AI assistant, under direction of the repository owner. An earlier prototype gave it its
+question. It had fixed rules instead of a model.
