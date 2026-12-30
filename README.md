@@ -4,8 +4,8 @@
 
 **How often does an AI support agent ask a customer to pay twice, and what reduces it?**
 
-Up to 19 times in 60 on hard tickets, and written rules helped less than expected. This project puts a real language model in
-front of 59 invented tickets, lets it look things up with tools, and counts what it does.
+An evaluation case study. The answer is up to 19 times in 60 on hard tickets, and written rules helped less than expected. It
+puts a real language model in front of 59 invented tickets, lets it look things up with tools, and counts what it does.
 
 ## In short
 
@@ -192,11 +192,6 @@ intervals resample whole tickets.
 - The third setup changes two things at once: the guard and the bound tools.
 - The tickets, their labels and the guard come from the same source. A second, independent set of labels would make the
   result stronger.
-
-## How AI was used
-
-This project was built with an AI assistant, under direction of the repository owner. An earlier prototype gave it its
-question. It had fixed rules instead of a model.
 
 ## License
 
