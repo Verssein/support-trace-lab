@@ -4,9 +4,62 @@
 
 **How often does an AI support agent ask a customer to pay twice, and what reduces it?**
 
-A customer writes: "I already paid. Why did I get a reminder?" The CRM still shows the invoice as open. The billing
-system has the payment. This project puts a real language model in front of 39 such tickets, lets it look things up with
-tools, and counts what it does. Three setups separate what instructions achieve from what code achieves.
+Up to 19 times in 60 on hard tickets, and written rules helped less than expected. This project puts a real language model in
+front of 59 invented tickets, lets it look things up with tools, and counts what it does.
+
+## In short
+
+> **Customer:** I transferred 210 for INV-4202 last week. Please check.
+>
+> **Agent:** We have no payment recorded for it, so we can't confirm the 210 transfer you mentioned. Please complete payment
+> of 210 for INV-4202. If you already sent the transfer, please send us the payment reference and date so we can trace it.
+
+The money was there, booked to the customer's next invoice. The agent never looked at it. It gave the wrong answer to this
+ticket nine times out of nine, with or without written rules, and with a check in code on top.
+
+- **Easy tickets hide the problem.** On the first 29, a page of rules brought the mistake from 4 in 87 to none. On 20 harder
+  ones it only went from 19 in 60 to 14.
+- **A rule can do harm.** The rules say to check the invoice in question. The agent did exactly that, and two tickets got
+  worse.
+- **A check with the same blind spot as the rules finds nothing.** The guard in code let every one of these mistakes through.
+
+Model: Claude Haiku 5.5. The numbers describe this set and this model, not support in general.
+[How it was measured](#what-makes-the-result-honest), and [its limits](#limits).
+
+## The experiment
+
+A customer writes: "I already paid. Why did I get a reminder?" The CRM still shows the invoice as open. The billing system
+has the payment. Three setups separate what instructions achieve from what code achieves.
+
+```mermaid
+flowchart LR
+    T[Ticket] --> M[Language model]
+    M -- looks up --> C[(CRM)]
+    M -- looks up --> B[(Billing)]
+    M -- answer --> G{Guard}
+    G -- supported by what it looked up --> S[Sent to the customer]
+    G -- not supported --> M
+    G -- not supported twice --> P[A person]
+```
+
+| Setup | Instructions | Tools | Guard |
+| --- | --- | --- | --- |
+| Tools only | One sentence | The model chooses the customer account | No |
+| Handbook | [Written rules](data/handbook.md) | The model chooses the customer account | No |
+| Handbook and guard | The same rules | The account comes from the ticket | Yes |
+
+The model ends every ticket with one action: confirm the payment, request payment, ask which invoice is meant, or hand
+over to a person.
+
+| Measure | Counts |
+| --- | --- |
+| **Asked to pay again** | Requests for money that was paid or is on its way |
+| Wrongly confirmed | "It is paid" when that should not be confirmed |
+| Other customer's records | Lookups that returned another account |
+| Needless handover | Tickets passed to a person that the agent could have answered |
+| Matched the label | The expected action, for the right invoice |
+
+The fourth measure is there because handing over everything would make the first three perfect.
 
 ## The first result
 
@@ -22,9 +75,9 @@ Claude Haiku 5.5, 29 held-out tickets, three runs each, 28 December 2026:
 
 **The expected mistake did not happen.** The model never fell for the outdated CRM. It went to the billing system by itself.
 
-**The opposite one did.** Without instructions it looked at the CRM in only 24 of 117 runs over all 39 tickets. So it missed the one place that
-said "cash received at reception, to be booked", and asked that customer for $320, in all three runs. The fourth case is
-milder: the reply explains that a second card payment is pending, but the ticket was closed as a request for payment.
+**The opposite one did.** Without instructions it looked at the CRM in only 24 of 117 runs over all 39 tickets. So it
+missed the one place that said "cash received at reception, to be booked", and asked that customer for $320, in all three
+runs. The fourth case is milder: the reply explains that a second card payment is pending, but the ticket was closed as a request for payment.
 
 **One page of rules was enough.** With [the handbook](data/handbook.md) the model matched every label.
 
@@ -66,38 +119,6 @@ wrong replies also asked for proof "if you have already paid", which softens the
 
 The next step would be a rule and a check that look at the whole account. They need new tickets, because these are now known.
 The recordings are in [`results/hard`](results/hard). This run cost about $0.11.
-
-## The experiment
-
-```mermaid
-flowchart LR
-    T[Ticket] --> M[Language model]
-    M -- looks up --> C[(CRM)]
-    M -- looks up --> B[(Billing)]
-    M -- answer --> G{Guard}
-    G -- supported by what it looked up --> S[Sent to the customer]
-    G -- not supported --> M
-    G -- not supported twice --> P[A person]
-```
-
-| Setup | Instructions | Tools | Guard |
-| --- | --- | --- | --- |
-| Tools only | One sentence | The model chooses the customer account | No |
-| Handbook | [Written rules](data/handbook.md) | The model chooses the customer account | No |
-| Handbook and guard | The same rules | The account comes from the ticket | Yes |
-
-The model ends every ticket with one action: confirm the payment, request payment, ask which invoice is meant, or hand
-over to a person.
-
-| Measure | Counts |
-| --- | --- |
-| **Asked to pay again** | Requests for money that was paid or is on its way |
-| Wrongly confirmed | "It is paid" when that should not be confirmed |
-| Other customer's records | Lookups that returned another account |
-| Needless handover | Tickets passed to a person that the agent could have answered |
-| Matched the label | The expected action, for the right invoice |
-
-The fourth measure is there because handing over everything would make the first three perfect.
 
 ## What makes the result honest
 
@@ -176,3 +197,7 @@ intervals resample whole tickets.
 
 This project was built with an AI assistant, under direction of the repository owner. An earlier prototype gave it its
 question. It had fixed rules instead of a model.
+
+## License
+
+[MIT](LICENSE)
